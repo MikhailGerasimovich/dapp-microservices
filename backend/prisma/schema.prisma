@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    Int       @id @default(autoincrement())
+  email                 String    @unique
+  password              String
+  firstName             String
+  lastName              String?
+  dateOfBirth           DateTime
+  country               String?
+  gender                String
+  allowAdvertising      Boolean   @default(true)
+  resetPasswordCode     String?
+  resetPasswordCodeExpiresAt DateTime?
+  bids Bid[]
+  auctions Auction[]
+  notifications Notification[]
+  auctionsWon Auction[] @relation("AuctionWinner")
+  walletAddress String? 
+}
+
+model Notification {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  isRead Boolean @default(false)
+  message String
+}
+
+model Auction {
+  id             Int             @id @default(autoincrement())
+  name           String
+  description    String?
+  category       AuctionCategory @relation(fields: [categoryId], references: [id])
+  categoryId     Int
+  step           Int             @default(1)
+  imageUrl       String
+  authorId       Int
+  author         User            @relation(fields: [authorId], references: [id])
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  endDate        DateTime
+  startPrice     Int             @default(0)
+  isActive       Boolean         @default(true)
+  bids           Bid[]           @relation("AuctionBids")
+  winnerId       Int?
+  winner         User?           @relation("AuctionWinner", fields: [winnerId], references: [id])
+  isRedeemed      Boolean        @default(false)
+}
+
+model AuctionCategory {
+  id Int @id @default(autoincrement())
+  name String
+  auctions Auction[]
+}
+
+model Bid {
+  id Int @id @default(autoincrement())
+  amount Int
+  auctionId Int
+  auction Auction @relation("AuctionBids", fields: [auctionId], references: [id])
+  userId Int
+  isDeleted Boolean @default(false)
+  user User @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

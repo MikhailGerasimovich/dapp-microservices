@@ -1,0 +1,1 @@
+export const MIN_DATE = new Date(new Date().setHours(24, 0, 0, 0));

@@ -1,0 +1,121 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - '6379:6379'
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    network_mode: host
+    
+  gateway:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/gateway/Dockerfile
+    container_name: gateway
+    ports:
+      - '3000:3000'
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  auth:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/auth/Dockerfile
+    container_name: auth
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  auction:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/auction/Dockerfile
+    container_name: auction
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  bid:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/bid/Dockerfile
+    container_name: bid
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  user:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/user/Dockerfile
+    container_name: user
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  wallet:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/wallet/Dockerfile
+    container_name: wallet
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  notification:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/notification/Dockerfile
+    container_name: notification
+    ports:
+      - '3002:3002'
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+    network_mode: host
+    depends_on:
+      - redis
+      
+  minio:
+    env_file: .env
+    build:
+      context: .
+      dockerfile: ./apps/minio/Dockerfile
+    container_name: minio_service
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT}
+      - MINIO_PORT=${MINIO_PORT}
+      - MINIO_ACCESS_KEY=${MINIO_ACCESS_KEY}
+      - MINIO_SECRET_KEY=${MINIO_SECRET_KEY}
+      - MINIO_BUCKET=${MINIO_BUCKET}
+    network_mode: host
+    depends_on:
+      - redis
